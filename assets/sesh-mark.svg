@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 90" fill="none" role="img" aria-label="SESH Logo">
+  <!-- Geometric italicized luxury streetwear wordmark inspired by SESH brand identity -->
+  <g fill="#FFFFFF">
+    <!-- S -->
+    <path d="M22 20H92L88 34H37L34 40H84C90 40 93 44 91 50L86 66C84 72 79 75 72 75H10L14 61H70L73 53H23C17 53 14 49 16 43L20 28C22 23 26 20 22 20Z"/>
+    <!-- E -->
+    <path d="M107 20H178L174 34H122L119 41H167L163 54H115L112 61H168L164 75H93L107 20Z"/>
+    <!-- S -->
+    <path d="M192 20H262L258 34H207L204 40H254C260 40 263 44 261 50L256 66C254 72 249 75 242 75H180L184 61H240L243 53H193C187 53 184 49 186 43L190 28C192 23 196 20 192 20Z"/>
+    <!-- H -->
+    <path d="M277 20H295L289 41H327L333 20H351L337 75H319L325 55H286L280 75H262L277 20Z"/>
+  </g>
+</svg>

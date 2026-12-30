@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SESH ONLINE — Wear Your Identity. Luxury monochrome streetwear, oversized essentials, custom shirt atelier, and direct WhatsApp ordering." />
+  <title>SESH ONLINE — Wear Your Identity | Luxury Monochrome Streetwear</title>
+
+  <link rel="icon" type="image/svg+xml" href="assets/sesh-mark.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- External Libraries (CDNs with safe local fallbacks in script.js) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- SESH App Core Modules -->
+  <script defer src="assets/config.js"></script>
+  <script defer src="assets/store-data.js"></script>
+  <script defer src="assets/supabase-client.js"></script>
+  <script defer src="script.js"></script>
+</head>
+<body class="intro-locked">
+
+  <!-- ======================================================================
+       1. INTRO LOGO ANIMATION OVERLAY
+       ====================================================================== -->
+  <div id="intro-overlay" class="intro-overlay" role="dialog" aria-label="SESH ONLINE Intro">
+    <div class="intro-stage">
+      <div class="intro-logo-wrap">
+        <img
+          src="images/sesh-logo.jpg"
+          alt="SESH Logo"
+          class="intro-logo-img"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+        />
+        <span class="intro-logo-fallback">SESH</span>
+        <div class="intro-sheen" aria-hidden="true"></div>
+      </div>
+      <div class="intro-divider" aria-hidden="true"></div>
+      <p class="intro-brand-text">SESH ONLINE</p>
+    </div>
+    <button type="button" id="skip-intro-btn" class="intro-skip-btn" aria-label="Skip intro animation">
+      Skip Intro &rarr;
+    </button>
+  </div>
+
+  <!-- ======================================================================
+       2. STICKY NAVIGATION BAR (Transparent -> Black on Scroll)
+       ====================================================================== -->
+  <header id="navbar" class="navbar">
+    <div class="container nav-inner">
+      <a href="#home" class="nav-brand" aria-label="SESH ONLINE Home">
+        <img
+          src="images/sesh-logo.jpg"
+          alt="SESH"
+          class="nav-logo-img"
+          onerror="this.src='assets/sesh-mark.svg';"
+        />
+        <span class="nav-brand-sub">ONLINE</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#home" class="nav-link is-active">Home</a>
+        <a href="#shop" class="nav-link">Shop</a>
+        <a href="#customizer" class="nav-link">Customized Shirts</a>
+        <a href="#reviews" class="nav-link">Reviews</a>
+        <a href="contact.html" class="nav-link">Contact Us</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="admin.html" class="nav-admin-link" title="Admin Dashboard">
+          <i data-lucide="shield" width="14" height="14"></i>
+          <span>Admin</span>
+        </a>
+        <button type="button" id="cart-open-btn" class="cart-trigger" aria-label="Open Shopping Cart">
+          <i data-lucide="shopping-bag" width="16" height="16"></i>
+          <span>Cart</span>
+          <span id="cart-count" class="cart-badge">0</span>
+        </button>
+        <button type="button" id="mobile-menu-open" class="mobile-toggle" aria-label="Open Navigation Menu">
+          <i data-lucide="menu" width="20" height="20"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <aside id="mobile-menu" class="mobile-menu" aria-hidden="true">
+    <button type="button" id="mobile-menu-close" class="mobile-menu-close" aria-label="Close Navigation Menu">
+      <i data-lucide="x" width="20" height="20"></i>
+    </button>
+
+    <ul class="mobile-nav-list">
+      <li><a href="#home" class="mobile-nav-link">Home <i data-lucide="arrow-up-right" width="18" height="18"></i></a></li>
+      <li><a href="#shop" class="mobile-nav-link">Shop <i data-lucide="arrow-up-right" width="18" height="18"></i></a></li>
+      <li><a href="#customizer" class="mobile-nav-link">Customized Shirts <i data-lucide="arrow-up-right" width="18" height="18"></i></a></li>
+      <li><a href="#reviews" class="mobile-nav-link">Reviews <i data-lucide="arrow-up-right" width="18" height="18"></i></a></li>
+      <li><a href="contact.html" class="mobile-nav-link">Contact Us <i data-lucide="arrow-up-right" width="18" height="18"></i></a></li>
+      <li><a href="admin.html" class="mobile-nav-link">Admin Portal <i data-lucide="shield" width="18" height="18"></i></a></li>
+    </ul>
+
+    <div class="mobile-menu-footer">
+      <strong>SESH ONLINE</strong>
+      <span>WEAR YOUR IDENTITY.</span>
+      <span>WhatsApp: +94 74 160 1003</span>
+    </div>
+  </aside>
+
+  <main>
+    <!-- ====================================================================
+         3. FULL-SCREEN EDITORIAL HERO SECTION
+         ==================================================================== -->
+    <section id="home" class="hero">
+      <div class="hero-media">
+        <img
+          src="images/hero-editorial.jpg"
+          alt="SESH ONLINE Monochrome Luxury Streetwear Campaign"
+          class="hero-bg-img"
+        />
+      </div>
+      <div class="hero-scrim" aria-hidden="true"></div>
+
+      <div class="container">
+        <div class="hero-content">
+          <span class="hero-eyebrow hero-fade">SESH ONLINE // MONOCHROME ARCHIVE</span>
+          <h1 class="hero-title">
+            <span class="line-mask"><span class="line-inner hero-reveal">WEAR YOUR</span></span>
+            <span class="line-mask"><span class="line-inner hero-reveal">IDENTITY.</span></span>
+          </h1>
+          <p class="hero-subtitle hero-fade">
+            Define Your Style. Express Yourself.
+          </p>
+          <div class="hero-actions hero-fade">
+            <a href="#shop" class="btn btn-primary">
+              <span>SHOP NOW</span>
+              <i data-lucide="arrow-right" width="16" height="16"></i>
+            </a>
+            <a href="#shop" id="explore-collection-btn" class="btn btn-outline">
+              <span>Explore Collection</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <a href="#shop" class="hero-scroll-cue" aria-label="Scroll to Online Store">
+        <span>Scroll</span>
+        <span class="hero-scroll-line" aria-hidden="true"></span>
+      </a>
+    </section>
+
+    <!-- Animated Monochrome Marquee Strip -->
+    <div class="brand-marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span class="marquee-item">SESH ONLINE</span>
+        <span class="marquee-item">WEAR YOUR IDENTITY.</span>
+        <span class="marquee-item">HEAVYWEIGHT 280–500GSM COTTON</span>
+        <span class="marquee-item">CUSTOM ATELIER STUDIO</span>
+        <span class="marquee-item">MONOCHROME ESSENTIALISM</span>
+        <span class="marquee-item">DIRECT WHATSAPP CONCIERGE</span>
+        <span class="marquee-item">SESH ONLINE</span>
+        <span class="marquee-item">WEAR YOUR IDENTITY.</span>
+        <span class="marquee-item">HEAVYWEIGHT 280–500GSM COTTON</span>
+        <span class="marquee-item">CUSTOM ATELIER STUDIO</span>
+        <span class="marquee-item">MONOCHROME ESSENTIALISM</span>
+        <span class="marquee-item">DIRECT WHATSAPP CONCIERGE</span>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         4. ONLINE STORE SECTION
+         ==================================================================== -->
+    <section id="shop" class="section section-dark">
+      <div class="container">
+        <div class="section-header gs-reveal">
+          <div>
+            <span class="section-eyebrow">01 / READY TO WEAR</span>
+            <h2 class="section-title">ONLINE STORE</h2>
+          </div>
+          <div class="mode-pill" id="store-mode-pill" title="Backend storage mode">
+            <span class="mode-dot" aria-hidden="true"></span>
+            <span id="store-mode-label">Loading Store...</span>
+          </div>
+        </div>
+
+        <div class="store-controls gs-reveal">
+          <div id="category-tabs" class="category-tabs" role="tablist" aria-label="Product Categories">
+            <!-- Populated dynamically by script.js -->
+          </div>
+
+          <div class="store-toolbar-meta">
+            <div class="store-search-wrap">
+              <i data-lucide="search" width="16" height="16" class="store-search-icon"></i>
+              <input
+                type="search"
+                id="store-search"
+                class="store-search-input"
+                placeholder="Search hoodies, oversized tees, overshirts..."
+                aria-label="Search products"
+              />
+            </div>
+
+            <div class="store-sort-wrap">
+              <span id="product-count" class="product-count-label">0 ITEMS</span>
+              <select id="store-sort" class="store-select" aria-label="Sort products">
+                <option value="featured">Sort: Featured</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+                <option value="discount">Biggest Discount</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="products-grid" class="products-grid" aria-live="polite">
+          <!-- Product cards injected by script.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         5. SPECIAL SECTION — CUSTOMIZED SHIRTS STUDIO
+         ==================================================================== -->
+    <section id="customizer" class="section section-charcoal">
+      <div class="container">
+        <div class="section-header gs-reveal">
+          <div>
+            <span class="section-eyebrow">02 / BESPOKE ATELIER</span>
+            <h2 class="section-title">CREATE YOUR OWN STYLE</h2>
+            <p class="section-subtitle">Your Imagination. Your Design. Your Shirt.</p>
+          </div>
+        </div>
+
+        <div class="customizer-grid">
+          <!-- Live Interactive Garment Mockup -->
+          <div class="mockup-studio gs-reveal">
+            <div class="mockup-topbar">
+              <div>
+                <span class="section-eyebrow" style="margin-bottom:0.2rem;">LIVE STUDIO PREVIEW</span>
+                <strong id="mockup-garment-label" style="font-size:0.9rem;">Oversized Drop-Shoulder Tee — Obsidian Black (L)</strong>
+              </div>
+              <div class="view-switch" role="group" aria-label="Garment view side">
+                <button type="button" id="view-front-btn" class="view-switch-btn is-active">Front</button>
+                <button type="button" id="view-back-btn" class="view-switch-btn">Back</button>
+              </div>
+            </div>
+
+            <div id="mockup-stage" class="mockup-stage">
+              <div class="garment-svg-wrapper" id="garment-svg-wrapper">
+                <!-- Dynamic monochrome SVG silhouette injected by script.js -->
+              </div>
+
+              <div id="print-zone" class="print-zone has-dark-garment" title="Drag sliders below to adjust placement">
+                <div id="print-artwork-layer" class="print-artwork-layer">
+                  <img id="custom-artwork-img" class="custom-artwork-preview" alt="Uploaded artwork preview" style="display:none;" />
+                  <span id="custom-text-render" class="custom-text-preview" style="display:none;"></span>
+                </div>
+                <span id="print-placeholder-hint" class="print-placeholder-hint">
+                  Upload artwork or type custom text to preview here
+                </span>
+              </div>
+            </div>
+
+            <div class="mockup-sliders">
+              <div class="slider-control">
+                <label for="art-scale-slider">
+                  <span>Artwork Scale</span>
+                  <span id="art-scale-val">85%</span>
+                </label>
+                <input type="range" id="art-scale-slider" min="35" max="125" value="85" />
+              </div>
+              <div class="slider-control">
+                <label for="art-y-slider">
+                  <span>Vertical Position</span>
+                  <span id="art-y-val">26%</span>
+                </label>
+                <input type="range" id="art-y-slider" min="16" max="42" value="26" />
+              </div>
+              <div class="slider-control">
+                <label for="text-size-slider">
+                  <span>Text Size</span>
+                  <span id="text-size-val">18px</span>
+                </label>
+                <input type="range" id="text-size-slider" min="11" max="32" value="18" />
+              </div>
+              <div class="slider-control">
+                <label for="custom-ink-select">
+                  <span>Print Ink Tone</span>
+                  <span>Monochrome</span>
+                </label>
+                <select id="custom-ink-select" class="store-select" style="width:100%; padding:0.4rem 0.6rem;">
+                  <option value="#FFFFFF">Pure White Ink</option>
+                  <option value="#B5B5B5">Metallic Ash Grey</option>
+                  <option value="#111111">Matte Black Ink</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Customization Form & Direct WhatsApp Submission -->
+          <form id="custom-order-form" class="customizer-form gs-reveal" novalidate>
+            <div class="form-field">
+              <label class="form-label" for="custom-file-input">Upload Your Image or Artwork</label>
+              <div class="upload-dropzone">
+                <input type="file" id="custom-file-input" class="upload-file-input" accept="image/png,image/jpeg,image/webp,image/svg+xml" />
+                <div class="upload-info">
+                  <div class="upload-icon-box">
+                    <i data-lucide="upload" width="18" height="18"></i>
+                  </div>
+                  <div>
+                    <strong style="display:block; font-size:0.86rem;">Upload Design File</strong>
+                    <span id="custom-file-status" style="font-size:0.76rem; color:var(--ash-light);">PNG, JPG, SVG or WEBP (Transparent PNG recommended)</span>
+                  </div>
+                </div>
+                <button type="button" id="clear-custom-file-btn" class="btn btn-dark btn-sm" style="position:relative; z-index:2; display:none;">
+                  Clear
+                </button>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-field">
+                <label class="form-label" for="custom-shirt-type">Shirt Type</label>
+                <select id="custom-shirt-type" class="form-select">
+                  <option value="Oversized Drop-Shoulder Tee">Oversized Drop-Shoulder Tee (LKR 6,800)</option>
+                  <option value="Heavyweight Boxy T-Shirt">Heavyweight Boxy T-Shirt (LKR 6,200)</option>
+                  <option value="Structured Overshirt">Structured Overshirt (LKR 10,500)</option>
+                  <option value="500GSM Pullover Hoodie">500GSM Pullover Hoodie (LKR 13,500)</option>
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="custom-shirt-size">Shirt Size</label>
+                <select id="custom-shirt-size" class="form-select">
+                  <option value="S">S — Small</option>
+                  <option value="M">M — Medium</option>
+                  <option value="L" selected>L — Large</option>
+                  <option value="XL">XL — Extra Large</option>
+                  <option value="XXL">XXL — 2X Large</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <span class="form-label">Shirt Colour</span>
+              <div id="custom-color-chips" class="custom-color-options">
+                <!-- Colour options populated by script.js -->
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="custom-text-input">Custom Name / Typography Text</label>
+              <input type="text" id="custom-text-input" class="form-input" maxlength="42" placeholder="e.g. SESH // NOIR EDITION" />
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-field">
+                <label class="form-label" for="custom-customer-name">Customer Name *</label>
+                <input type="text" id="custom-customer-name" class="form-input" required placeholder="Your full name" />
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="custom-customer-phone">WhatsApp Number *</label>
+                <input type="tel" id="custom-customer-phone" class="form-input" required placeholder="+94 7X XXX XXXX" />
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="custom-customer-address">Delivery Address &amp; City</label>
+              <input type="text" id="custom-customer-address" class="form-input" placeholder="Street address, City" />
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="custom-instructions">Special Customization Instructions</label>
+              <textarea id="custom-instructions" class="form-textarea" placeholder="Placement details (chest / back / sleeve), print finish, or sizing notes..."></textarea>
+            </div>
+
+            <div id="custom-storage-notice" class="storage-notice-box">
+              <!-- Populated dynamically based on Supabase Storage availability -->
+            </div>
+
+            <div class="custom-form-actions">
+              <button type="button" id="custom-preview-btn" class="btn btn-outline">
+                <i data-lucide="eye" width="16" height="16"></i>
+                <span>Preview Design</span>
+              </button>
+              <button type="submit" id="custom-submit-btn" class="btn btn-primary" style="flex:1;">
+                <i data-lucide="message-circle" width="16" height="16"></i>
+                <span>SEND CUSTOM ORDER VIA WHATSAPP</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         6. CUSTOMER REVIEWS SLIDER
+         ==================================================================== -->
+    <section id="reviews" class="section section-dark">
+      <div class="container">
+        <div class="section-header gs-reveal">
+          <div>
+            <span class="section-eyebrow">03 / CLIENT TESTIMONIALS</span>
+            <h2 class="section-title">WHAT OUR CUSTOMERS SAY</h2>
+          </div>
+          <div class="slider-nav-btns">
+            <button type="button" id="reviews-prev" class="icon-circle-btn" aria-label="Previous Reviews">
+              <i data-lucide="arrow-left" width="18" height="18"></i>
+            </button>
+            <button type="button" id="reviews-next" class="icon-circle-btn" aria-label="Next Reviews">
+              <i data-lucide="arrow-right" width="18" height="18"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="reviews-controls-bar gs-reveal">
+          <div id="reviews-demo-pill" class="demo-disclaimer-pill" style="display:none;">
+            Sample Demo Reviews Shown — Manage Live Reviews in Admin Dashboard
+          </div>
+          <span class="product-count-label" id="reviews-summary-label">5.0 / 5.0 CLIENT SATISFACTION</span>
+        </div>
+
+        <div id="reviews-viewport" class="reviews-viewport">
+          <div id="reviews-track" class="reviews-track">
+            <!-- Review cards injected by script.js -->
+          </div>
+        </div>
+
+        <div id="reviews-dots" class="reviews-dots" aria-label="Review Slide Pagination">
+          <!-- Pagination dots injected by script.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         7. BRAND CONCIERGE & SOCIAL BANNER
+         ==================================================================== -->
+    <section class="section section-charcoal">
+      <div class="container gs-reveal" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:2rem;">
+        <div>
+          <span class="section-eyebrow">04 / DIRECT CONCIERGE</span>
+          <h2 class="section-title" style="margin-bottom:0.6rem;">CONNECT WITH SESH</h2>
+          <p class="section-subtitle">
+            Drop alerts, limited restocks, custom studio inquiries, and direct order assistance.
+          </p>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.85rem;">
+          <a href="https://whatsapp.com/channel/0029VahdZhAKrWQpmiPTSz0f" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
+            <i data-lucide="radio" width="16" height="16"></i>
+            <span>Join WhatsApp Channel</span>
+          </a>
+          <a href="contact.html" class="btn btn-primary">
+            <span>Contact Us</span>
+            <i data-lucide="arrow-right" width="16" height="16"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================================
+       8. FOOTER
+       ====================================================================== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <img
+            src="images/sesh-logo.jpg"
+            alt="SESH ONLINE"
+            class="footer-brand-logo"
+            onerror="this.src='assets/sesh-mark.svg';"
+          />
+          <p style="color:var(--ash-light); font-size:0.9rem; max-width:300px; margin-bottom:1rem;">
+            International monochrome streetwear label crafted in heavyweight jersey, brushed fleece, and architectural cuts.
+          </p>
+          <span style="font-family:var(--font-mono); font-size:0.75rem; letter-spacing:0.2em; color:var(--white);">
+            WEAR YOUR IDENTITY.
+          </span>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Navigation</h3>
+          <ul class="footer-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#shop">Online Store</a></li>
+            <li><a href="#customizer">Customized Shirts</a></li>
+            <li><a href="#reviews">Customer Reviews</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Categories</h3>
+          <ul class="footer-links">
+            <li><a href="#shop" data-footer-cat="T-Shirts">T-Shirts</a></li>
+            <li><a href="#shop" data-footer-cat="Oversized T-Shirts">Oversized T-Shirts</a></li>
+            <li><a href="#shop" data-footer-cat="Shirts">Shirts</a></li>
+            <li><a href="#shop" data-footer-cat="Hoodies">Hoodies</a></li>
+            <li><a href="#shop" data-footer-cat="Customized Shirts">Customized Shirts</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Connect &amp; Portal</h3>
+          <ul class="footer-links">
+            <li><a href="https://wa.me/94741601003" target="_blank" rel="noopener noreferrer">WhatsApp: +94 74 160 1003</a></li>
+            <li><a href="https://whatsapp.com/channel/0029VahdZhAKrWQpmiPTSz0f" target="_blank" rel="noopener noreferrer">WhatsApp Channel</a></li>
+            <li><a href="https://www.instagram.com/reel/DX17KttTFVx/?lqvp=OG9renc2dDgxM2Y5" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+            <li><a href="admin.html">Admin Dashboard</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 SESH ONLINE. All rights reserved.</span>
+        <span>Monochrome Luxury Streetwear — Crafted for Identity.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp Concierge Button -->
+  <a
+    href="https://wa.me/94741601003?text=Hello%20SESH%20ONLINE%2C%20I%20would%20like%20assistance%20with%20an%20order."
+    target="_blank"
+    rel="noopener noreferrer"
+    class="floating-whatsapp"
+    aria-label="Chat with SESH ONLINE on WhatsApp"
+  >
+    <i data-lucide="message-circle" width="18" height="18"></i>
+    <span>WhatsApp</span>
+  </a>
+
+  <!-- ======================================================================
+       9. SHOPPING CART DRAWER & MODALS
+       ====================================================================== -->
+  <div id="drawer-backdrop" class="drawer-backdrop" aria-hidden="true"></div>
+  <aside id="cart-drawer" class="cart-drawer" role="dialog" aria-modal="true" aria-label="Shopping Cart">
+    <div class="drawer-header">
+      <h2 class="drawer-title">Your Bag (<span id="drawer-item-count">0</span>)</h2>
+      <button type="button" id="cart-close-btn" class="close-icon-btn" aria-label="Close Cart">
+        <i data-lucide="x" width="18" height="18"></i>
+      </button>
+    </div>
+
+    <div id="cart-items-body" class="cart-items-body">
+      <!-- Cart items injected by script.js -->
+    </div>
+
+    <div class="cart-footer">
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <span id="cart-subtotal">LKR 0</span>
+      </div>
+      <div class="summary-row" id="cart-savings-row" style="display:none;">
+        <span>Discount Savings</span>
+        <span id="cart-savings">- LKR 0</span>
+      </div>
+      <div class="summary-total">
+        <span>Total</span>
+        <span id="cart-total">LKR 0</span>
+      </div>
+      <button type="button" id="open-checkout-btn" class="btn btn-primary btn-block" disabled>
+        <i data-lucide="message-circle" width="16" height="16"></i>
+        <span>ORDER VIA WHATSAPP</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Modal Backdrop -->
+  <div id="modal-backdrop" class="modal-backdrop" aria-hidden="true"></div>
+
+  <!-- Product Quick View Modal -->
+  <div id="quickview-modal" class="modal" role="dialog" aria-modal="true" aria-label="Product Quick View">
+    <div class="modal-header">
+      <span class="section-eyebrow" style="margin:0;">PRODUCT DETAILS</span>
+      <button type="button" class="close-icon-btn modal-close-trigger" aria-label="Close Product Quick View">
+        <i data-lucide="x" width="18" height="18"></i>
+      </button>
+    </div>
+    <div id="quickview-body" class="modal-body">
+      <!-- Populated dynamically by script.js -->
+    </div>
+  </div>
+
+  <!-- WhatsApp Checkout Modal -->
+  <div id="checkout-modal" class="modal modal-narrow" role="dialog" aria-modal="true" aria-label="WhatsApp Checkout">
+    <div class="modal-header">
+      <span class="section-eyebrow" style="margin:0;">WHATSAPP CHECKOUT</span>
+      <button type="button" class="close-icon-btn modal-close-trigger" aria-label="Close Checkout">
+        <i data-lucide="x" width="18" height="18"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div id="checkout-summary-box" class="checkout-summary-box">
+        <!-- Populated dynamically -->
+      </div>
+
+      <form id="whatsapp-checkout-form" style="display:flex; flex-direction:column; gap:1rem;" novalidate>
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label class="form-label" for="co-name">Customer Full Name *</label>
+            <input type="text" id="co-name" class="form-input" required placeholder="Full Name" />
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="co-phone">WhatsApp / Contact Number *</label>
+            <input type="tel" id="co-phone" class="form-input" required placeholder="+94 7X XXX XXXX" />
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label class="form-label" for="co-address">Delivery Address *</label>
+            <input type="text" id="co-address" class="form-input" required placeholder="House no, Street name" />
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="co-city">City *</label>
+            <input type="text" id="co-city" class="form-input" required placeholder="e.g. Colombo" />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="co-notes">Additional Order Notes</label>
+          <textarea id="co-notes" class="form-textarea" placeholder="Preferred delivery time, landmarks, or sizing notes..."></textarea>
+        </div>
+
+        <p class="checkout-notice">
+          Your order remains <strong>Pending Seller Confirmation</strong> until confirmed directly by SESH ONLINE on WhatsApp (+94 74 160 1003).
+        </p>
+
+        <button type="submit" id="co-submit-btn" class="btn btn-primary btn-block">
+          <i data-lucide="send" width="16" height="16"></i>
+          <span>CONFIRM &amp; SEND TO WHATSAPP</span>
+        </button>
+      </form>
+
+      <div id="checkout-sent-panel" style="display:none; flex-direction:column; gap:1rem;">
+        <div class="checkout-notice">
+          <strong>Order Request Prepared — Awaiting Seller Confirmation.</strong><br />
+          Your order is NOT confirmed yet until our team replies on WhatsApp. Click below if WhatsApp did not open automatically.
+        </div>
+        <pre id="checkout-message-preview" style="background:var(--charcoal); border:1px solid var(--border-subtle); padding:1rem; font-family:var(--font-mono); font-size:0.75rem; white-space:pre-wrap; max-height:240px; overflow:auto;"></pre>
+        <div style="display:flex; flex-wrap:wrap; gap:0.75rem;">
+          <a id="checkout-wa-direct-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="flex:1;">
+            <span>Open WhatsApp Now</span>
+            <i data-lucide="external-link" width="15" height="15"></i>
+          </a>
+          <button type="button" id="checkout-copy-btn" class="btn btn-outline">
+            <span>Copy Order Message</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Design Fullscreen Preview Modal -->
+  <div id="custom-preview-modal" class="modal modal-narrow" role="dialog" aria-modal="true" aria-label="Custom Shirt Preview">
+    <div class="modal-header">
+      <span class="section-eyebrow" style="margin:0;">ATELIER DESIGN COMPOSITE</span>
+      <button type="button" class="close-icon-btn modal-close-trigger" aria-label="Close Preview">
+        <i data-lucide="x" width="18" height="18"></i>
+      </button>
+    </div>
+    <div class="modal-body" style="display:flex; flex-direction:column; gap:1rem; align-items:center;">
+      <div id="custom-preview-mount" style="width:100%; max-width:440px;"></div>
+      <p id="custom-preview-specs" style="font-family:var(--font-mono); font-size:0.78rem; color:var(--ash-light); text-align:center;"></p>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+</body>
+</html>

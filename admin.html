@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Portal — SESH ONLINE</title>
+
+  <link rel="icon" type="image/svg+xml" href="assets/sesh-mark.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="admin.css" />
+
+  <script defer src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="assets/config.js"></script>
+  <script defer src="assets/store-data.js"></script>
+  <script defer src="assets/supabase-client.js"></script>
+  <script defer src="admin.js"></script>
+</head>
+<body>
+
+  <!-- ======================================================================
+       1. ADMIN AUTHENTICATION GATE (Supabase Auth or Clearly-Labelled Demo)
+       ====================================================================== -->
+  <section id="login-view" class="login-shell">
+    <div class="login-card">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <img src="images/sesh-logo.jpg" alt="SESH" class="login-logo" onerror="this.src='assets/sesh-mark.svg';" />
+        <a href="index.html" class="eyebrow" style="text-decoration:underline;">&larr; Storefront</a>
+      </div>
+
+      <div>
+        <span class="eyebrow">SECURE MANAGEMENT PORTAL</span>
+        <h1 class="login-title">ADMIN LOGIN</h1>
+      </div>
+
+      <div id="login-mode-notice" class="demo-alert">
+        <!-- Populated by admin.js based on Supabase configuration -->
+      </div>
+
+      <div id="login-error" class="error-alert" role="alert"></div>
+
+      <form id="admin-login-form" style="display:flex; flex-direction:column; gap:1rem;" novalidate>
+        <div class="field">
+          <label class="field-label" for="admin-username">Username</label>
+          <input type="text" id="admin-username" class="input" autocomplete="username" placeholder="Enter admin username" required />
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="admin-password">Password</label>
+          <input type="password" id="admin-password" class="input" autocomplete="current-password" placeholder="Enter password" required />
+        </div>
+
+        <button type="submit" id="admin-login-btn" class="btn btn-primary btn-block">
+          <i data-lucide="lock" width="15" height="15"></i>
+          <span>LOGIN</span>
+        </button>
+      </form>
+
+      <button type="button" id="enter-demo-btn" class="btn btn-outline btn-block" style="display:none;">
+        <i data-lucide="layout-dashboard" width="15" height="15"></i>
+        <span>Enter Local Demo Admin Workspace</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       2. ADMIN DASHBOARD WORKSPACE
+       ====================================================================== -->
+  <div id="dashboard-view" class="admin-shell" style="display:none;">
+    <aside id="admin-sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <img src="images/sesh-logo.jpg" alt="SESH" class="sidebar-logo" onerror="this.src='assets/sesh-mark.svg';" />
+        <span class="eyebrow">ADMIN</span>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Admin Navigation">
+        <button type="button" class="sidebar-btn is-active" data-tab="overview">
+          <i data-lucide="layout-grid" width="16" height="16"></i>
+          <span>Overview</span>
+        </button>
+        <button type="button" class="sidebar-btn" data-tab="products">
+          <i data-lucide="shirt" width="16" height="16"></i>
+          <span>Products</span>
+        </button>
+        <button type="button" class="sidebar-btn" data-tab="discounts">
+          <i data-lucide="percent" width="16" height="16"></i>
+          <span>Discounts</span>
+        </button>
+        <button type="button" class="sidebar-btn" data-tab="orders">
+          <i data-lucide="shopping-bag" width="16" height="16"></i>
+          <span>Orders</span>
+        </button>
+        <button type="button" class="sidebar-btn" data-tab="reviews">
+          <i data-lucide="star" width="16" height="16"></i>
+          <span>Customer Reviews</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="index.html" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm btn-block">
+          <i data-lucide="external-link" width="14" height="14"></i>
+          <span>View Storefront</span>
+        </a>
+        <button type="button" id="reset-demo-btn" class="btn btn-dark btn-sm btn-block" style="display:none;">
+          <i data-lucide="rotate-ccw" width="14" height="14"></i>
+          <span>Reset Demo Data</span>
+        </button>
+        <button type="button" id="admin-logout-btn" class="btn btn-dark btn-sm btn-block">
+          <i data-lucide="log-out" width="14" height="14"></i>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="admin-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="mobile-sidebar-toggle" class="mobile-sidebar-btn" aria-label="Toggle Menu">
+            <i data-lucide="menu" width="18" height="18"></i>
+          </button>
+          <div>
+            <span class="eyebrow" id="topbar-subtitle">SESH ONLINE CONTROL</span>
+            <h2 id="topbar-title" style="font-family:var(--font-display); font-size:1.25rem;">DASHBOARD OVERVIEW</h2>
+          </div>
+        </div>
+        <div class="mode-badge" id="admin-mode-badge">Mode</div>
+      </header>
+
+      <main class="admin-content">
+        <div id="admin-demo-banner" class="demo-alert" style="display:none;">
+          <strong>Demo Mode (Local Browser Storage):</strong> Supabase is not configured in <code>assets/config.js</code>. Products, discounts, orders, and reviews edited here are saved locally in this browser only and are not shared across devices.
+        </div>
+
+        <!-- TAB 1: OVERVIEW -->
+        <section id="tab-overview" class="tab-panel is-active">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="eyebrow">TOTAL PRODUCTS</span>
+              <strong class="stat-value" id="stat-total-products">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="eyebrow">ACTIVE PRODUCTS</span>
+              <strong class="stat-value" id="stat-active-products">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="eyebrow">DISCOUNTED PRODUCTS</span>
+              <strong class="stat-value" id="stat-discounted-products">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="eyebrow">TOTAL ORDERS</span>
+              <strong class="stat-value" id="stat-total-orders">0</strong>
+            </div>
+          </div>
+
+          <div class="panel-header">
+            <h3 class="panel-title">Recent Orders</h3>
+            <button type="button" class="btn btn-outline btn-sm" data-jump-tab="orders">View All Orders</button>
+          </div>
+          <div class="table-card">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Customer</th>
+                  <th>Items</th>
+                  <th>Order Value</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="overview-recent-orders"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 2: PRODUCT MANAGEMENT -->
+        <section id="tab-products" class="tab-panel">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">Product Catalog</h3>
+              <span class="eyebrow">Add, edit, activate/deactivate, or remove store items</span>
+            </div>
+            <button type="button" id="open-add-product-btn" class="btn btn-primary">
+              <i data-lucide="plus" width="15" height="15"></i>
+              <span>Add Product</span>
+            </button>
+          </div>
+
+          <div class="table-card">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Image</th>
+                  <th>Product</th>
+                  <th>Category</th>
+                  <th>Original / Final Price</th>
+                  <th>Sizes &amp; Colours</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="products-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 3: DISCOUNT MANAGEMENT -->
+        <section id="tab-discounts" class="tab-panel">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">Discount Management</h3>
+              <span class="eyebrow">Configure percentages, sale prices, and active date windows</span>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Original Price</th>
+                  <th>Discount %</th>
+                  <th>Sale Price</th>
+                  <th>Schedule Window</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="discounts-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 4: ORDER MANAGEMENT -->
+        <section id="tab-orders" class="tab-panel">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">Order Management</h3>
+              <span class="eyebrow">Track WhatsApp &amp; Custom Studio orders and update seller confirmation status</span>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Customer &amp; Contact</th>
+                  <th>Product Details</th>
+                  <th>Order Value</th>
+                  <th>Order Date</th>
+                  <th>Order Status</th>
+                </tr>
+              </thead>
+              <tbody id="orders-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 5: CUSTOMER REVIEWS -->
+        <section id="tab-reviews" class="tab-panel">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">Customer Reviews</h3>
+              <span class="eyebrow">Manage verified client reviews shown on the storefront slider</span>
+            </div>
+            <div class="action-row">
+              <button type="button" id="clear-demo-reviews-btn" class="btn btn-outline btn-sm">
+                <span>Remove Demo Reviews</span>
+              </button>
+              <button type="button" id="open-add-review-btn" class="btn btn-primary btn-sm">
+                <i data-lucide="plus" width="14" height="14"></i>
+                <span>Add Review</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Rating</th>
+                  <th>Feedback</th>
+                  <th>Product</th>
+                  <th>Type</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="reviews-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       3. MODALS (Product Editor, Discount Editor, Review Editor)
+       ====================================================================== -->
+  <div id="admin-modal-backdrop" class="modal-backdrop"></div>
+
+  <!-- Product Editor Modal -->
+  <div id="product-modal" class="modal" role="dialog" aria-modal="true" aria-label="Product Editor">
+    <div class="modal-header">
+      <h3 id="product-modal-title" style="font-family:var(--font-display); font-size:1.15rem;">ADD PRODUCT</h3>
+      <button type="button" class="btn btn-dark btn-sm admin-modal-close">Close</button>
+    </div>
+    <form id="product-form" class="modal-body" novalidate>
+      <input type="hidden" id="pf-id" />
+
+      <div class="grid-2">
+        <div class="field">
+          <label class="field-label" for="pf-name">Product Name *</label>
+          <input type="text" id="pf-name" class="input" required placeholder="e.g. OBSIDIAN 280GSM BOXY TEE" />
+        </div>
+        <div class="field">
+          <label class="field-label" for="pf-category">Category *</label>
+          <select id="pf-category" class="select">
+            <option value="T-Shirts">T-Shirts</option>
+            <option value="Oversized T-Shirts">Oversized T-Shirts</option>
+            <option value="Shirts">Shirts</option>
+            <option value="Hoodies">Hoodies</option>
+            <option value="Customized Shirts">Customized Shirts</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="pf-description">Description</label>
+        <textarea id="pf-description" class="textarea" placeholder="Fabric weight, fit silhouette, and finishing details..."></textarea>
+      </div>
+
+      <div class="grid-3">
+        <div class="field">
+          <label class="field-label" for="pf-original-price">Original Price (LKR) *</label>
+          <input type="number" id="pf-original-price" class="input" min="0" required placeholder="5000" />
+        </div>
+        <div class="field">
+          <label class="field-label" for="pf-discount-pct">Discount (%)</label>
+          <input type="number" id="pf-discount-pct" class="input" min="0" max="95" value="0" />
+        </div>
+        <div class="field">
+          <label class="field-label" for="pf-sale-price">Sale Price (LKR)</label>
+          <input type="number" id="pf-sale-price" class="input" min="0" placeholder="Auto-calculated" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label class="field-label" for="pf-discount-start">Discount Start Date (Optional)</label>
+          <input type="date" id="pf-discount-start" class="input" />
+        </div>
+        <div class="field">
+          <label class="field-label" for="pf-discount-end">Discount End Date (Optional)</label>
+          <input type="date" id="pf-discount-end" class="input" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label class="field-label" for="pf-image-file">Upload Product Image</label>
+          <input type="file" id="pf-image-file" class="input" accept="image/*" />
+        </div>
+        <div class="field">
+          <label class="field-label" for="pf-image-url">Or Image Path / URL</label>
+          <input type="text" id="pf-image-url" class="input" value="images/product-tee-obsidian.jpg" placeholder="images/product-tee-obsidian.jpg" />
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field-label">Available Sizes</span>
+        <div class="size-check-group" id="pf-sizes-group">
+          <label class="check-chip"><input type="checkbox" value="XS" /> XS</label>
+          <label class="check-chip"><input type="checkbox" value="S" checked /> S</label>
+          <label class="check-chip"><input type="checkbox" value="M" checked /> M</label>
+          <label class="check-chip"><input type="checkbox" value="L" checked /> L</label>
+          <label class="check-chip"><input type="checkbox" value="XL" checked /> XL</label>
+          <label class="check-chip"><input type="checkbox" value="XXL" /> XXL</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="pf-colors-input">Available Colours (Format: Name:#hex, comma-separated)</label>
+        <input type="text" id="pf-colors-input" class="input" value="Obsidian Black:#0d0d0d, Ash Grey:#8a8a8a, Optic White:#f2f2f2" />
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:1rem;">
+        <label class="check-chip"><input type="checkbox" id="pf-new-arrival" /> New Arrival</label>
+        <label class="check-chip"><input type="checkbox" id="pf-best-seller" /> Best Seller</label>
+        <label class="check-chip"><input type="checkbox" id="pf-active" checked /> Active (Visible in Store)</label>
+      </div>
+
+      <button type="submit" id="pf-submit-btn" class="btn btn-primary btn-block">Save Product</button>
+    </form>
+  </div>
+
+  <!-- Discount Editor Modal -->
+  <div id="discount-modal" class="modal" role="dialog" aria-modal="true" aria-label="Discount Editor" style="width:min(540px, calc(100vw - 1.5rem));">
+    <div class="modal-header">
+      <h3 style="font-family:var(--font-display); font-size:1.15rem;">CONFIGURE DISCOUNT</h3>
+      <button type="button" class="btn btn-dark btn-sm admin-modal-close">Close</button>
+    </div>
+    <form id="discount-form" class="modal-body" novalidate>
+      <input type="hidden" id="df-id" />
+      <p id="df-product-name" style="font-weight:700;"></p>
+      <p id="df-original-label" class="eyebrow"></p>
+
+      <div class="grid-2">
+        <div class="field">
+          <label class="field-label" for="df-pct">Discount Percentage (%)</label>
+          <input type="number" id="df-pct" class="input" min="0" max="95" value="0" />
+        </div>
+        <div class="field">
+          <label class="field-label" for="df-sale-price">Sale Price (LKR)</label>
+          <input type="number" id="df-sale-price" class="input" min="0" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label class="field-label" for="df-start">Start Date</label>
+          <input type="date" id="df-start" class="input" />
+        </div>
+        <div class="field">
+          <label class="field-label" for="df-end">End Date</label>
+          <input type="date" id="df-end" class="input" />
+        </div>
+      </div>
+
+      <div style="display:flex; gap:0.75rem;">
+        <button type="button" id="df-remove-btn" class="btn btn-outline">Remove Discount</button>
+        <button type="submit" class="btn btn-primary" style="flex:1;">Save Discount</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Review Editor Modal -->
+  <div id="review-modal" class="modal" role="dialog" aria-modal="true" aria-label="Review Editor" style="width:min(580px, calc(100vw - 1.5rem));">
+    <div class="modal-header">
+      <h3 id="review-modal-title" style="font-family:var(--font-display); font-size:1.15rem;">ADD CUSTOMER REVIEW</h3>
+      <button type="button" class="btn btn-dark btn-sm admin-modal-close">Close</button>
+    </div>
+    <form id="review-form" class="modal-body" novalidate>
+      <input type="hidden" id="rf-id" />
+
+      <div class="grid-2">
+        <div class="field">
+          <label class="field-label" for="rf-name">Customer Name *</label>
+          <input type="text" id="rf-name" class="input" required placeholder="Customer Name" />
+        </div>
+        <div class="field">
+          <label class="field-label" for="rf-location">City / Location</label>
+          <input type="text" id="rf-location" class="input" placeholder="e.g. Colombo" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label class="field-label" for="rf-rating">Star Rating</label>
+          <select id="rf-rating" class="select">
+            <option value="5" selected>5 Stars</option>
+            <option value="4">4 Stars</option>
+            <option value="3">3 Stars</option>
+            <option value="2">2 Stars</option>
+            <option value="1">1 Star</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="rf-product">Product Purchased</label>
+          <input type="text" id="rf-product" class="input" placeholder="e.g. VOID 500GSM HOODIE" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="rf-comment">Customer Feedback *</label>
+        <textarea id="rf-comment" class="textarea" required placeholder="Write customer review..."></textarea>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label class="field-label" for="rf-avatar-file">Upload Customer Photo (Optional)</label>
+          <input type="file" id="rf-avatar-file" class="input" accept="image/*" />
+        </div>
+        <div class="field">
+          <label class="field-label" for="rf-avatar-url">Or Photo URL</label>
+          <input type="text" id="rf-avatar-url" class="input" placeholder="Leave blank for initials badge" />
+        </div>
+      </div>
+
+      <label class="check-chip"><input type="checkbox" id="rf-is-demo" /> Mark as Sample Demo Review</label>
+
+      <button type="submit" class="btn btn-primary btn-block">Save Review</button>
+    </form>
+  </div>
+
+  <div id="admin-toast-stack" class="toast-stack" aria-live="polite"></div>
+</body>
+</html>
